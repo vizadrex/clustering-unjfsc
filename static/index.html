@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNJFSC - Inteligencia Artificial y Retención Estudiantil</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Plotly.js CDN -->
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-container">
+                <div class="logo-circle">AI</div>
+                <div class="logo-text">
+                    <h1>UNJFSC Analítica</h1>
+                    <p>Gestión del Conocimiento y Aprendizaje Organizacional</p>
+                </div>
+            </div>
+            <div class="header-tag">
+                <span class="badge pulse-badge">Módulo de Alerta Temprana</span>
+                <span class="badge secondary-badge" id="student-count-tag">Matrícula: 12,500 alumnos</span>
+            </div>
+        </header>
+
+        <!-- DATASET TOGGLE TABS -->
+        <div class="dataset-selector-container">
+            <button class="dataset-tab active" id="tab-matriculados">
+                <span class="tab-icon">🏫</span>
+                <div class="tab-text">
+                    <span class="tab-title">Módulo Preventivo Académico</span>
+                    <span class="tab-subtitle">12,500 Alumnos (Modelo de Riesgo)</span>
+                </div>
+            </button>
+            <button class="dataset-tab" id="tab-admision">
+                <span class="tab-icon">🌐</span>
+                <div class="tab-text">
+                    <span class="tab-title">Admisión (Datos Reales Scrapeados)</span>
+                    <span class="tab-subtitle">1,250 Postulantes UNJFSC 2024</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- MAIN LAYOUT -->
+        <div class="main-layout">
+            <!-- SIDEBAR CONTROLS -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h2><span class="step-num">1</span> Algoritmo de IA</h2>
+                    <div class="control-group">
+                        <label for="algorithm-select">Seleccione Algoritmo</label>
+                        <select id="algorithm-select" class="custom-select">
+                            <option value="kmeans" selected>K-Means (Sugerido)</option>
+                            <option value="dbscan">DBSCAN (Basado en Densidad)</option>
+                            <option value="hierarchical">Clustering Jerárquico</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- HIPERPARÁMETROS DINÁMICOS -->
+                <div class="sidebar-section">
+                    <h2><span class="step-num">2</span> Hiperparámetros</h2>
+                    
+                    <!-- K-Means Controls -->
+                    <div id="kmeans-controls" class="algo-controls active">
+                        <div class="control-group">
+                            <div class="label-val">
+                                <label for="kmeans-k">Número de Clusters (k)</label>
+                                <span id="kmeans-k-val" class="badge">4</span>
+                            </div>
+                            <input type="range" id="kmeans-k" min="2" max="10" value="4" class="custom-slider">
+                        </div>
+                        <div class="control-group">
+                            <label for="kmeans-init">Inicialización</label>
+                            <select id="kmeans-init" class="custom-select">
+                                <option value="k-means++" selected>k-means++ (Optimizado)</option>
+                                <option value="random">Aleatoria (Random)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <div class="label-val">
+                                <label for="kmeans-iter">Max Iteraciones</label>
+                                <span id="kmeans-iter-val" class="badge">300</span>
+                            </div>
+                            <input type="range" id="kmeans-iter" min="100" max="1000" step="50" value="300" class="custom-slider">
+                        </div>
+                    </div>
+
+                    <!-- DBSCAN Controls -->
+                    <div id="dbscan-controls" class="algo-controls">
+                        <div class="control-group">
+                            <div class="label-val">
+                                <label for="dbscan-eps">Radio Vecindad (Epsilon - ε)</label>
+                                <span id="dbscan-eps-val" class="badge">0.50</span>
+                            </div>
+                            <input type="range" id="dbscan-eps" min="0.1" max="2.0" step="0.05" value="0.5" class="custom-slider">
+                        </div>
+                        <div class="control-group">
+                            <div class="label-val">
+                                <label for="dbscan-min-samples">Puntos Mínimos (MinPts)</label>
+                                <span id="dbscan-min-samples-val" class="badge">15</span>
+                            </div>
+                            <input type="range" id="dbscan-min-samples" min="3" max="50" value="15" class="custom-slider">
+                        </div>
+                    </div>
+
+                    <!-- Hierarchical Controls -->
+                    <div id="hierarchical-controls" class="algo-controls">
+                        <div class="control-group">
+                            <div class="label-val">
+                                <label for="hierarchical-n">Número de Clusters</label>
+                                <span id="hierarchical-n-val" class="badge">4</span>
+                            </div>
+                            <input type="range" id="hierarchical-n" min="2" max="10" value="4" class="custom-slider">
+                        </div>
+                        <div class="control-group">
+                            <label for="hierarchical-linkage">Criterio de Enlace (Linkage)</label>
+                            <select id="hierarchical-linkage" class="custom-select">
+                                <option value="ward" selected>Ward (Varianza Mínima)</option>
+                                <option value="complete">Completo (Distancia Máxima)</option>
+                                <option value="average">Promedio (Average)</option>
+                                <option value="single">Simple (Distancia Mínima)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SELECCIÓN DE VARIABLES (FEATURES) -->
+                <div class="sidebar-section">
+                    <h2><span class="step-num">3</span> Variables de Entrada</h2>
+                    
+                    <!-- Features for Matriculados (Simulated Active Students) -->
+                    <div class="checkbox-group active" id="features-matriculados">
+                        <label class="custom-checkbox">
+                            <input type="checkbox" value="Promedio Ponderado" checked>
+                            <span class="checkmark"></span> Promedio Ponderado
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" value="Asistencia" checked>
+                            <span class="checkmark"></span> Asistencia (%)
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" value="Cursos Desaprobados" checked>
+                            <span class="checkmark"></span> Cursos Desaprobados
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" value="Uso del Aula Virtual" checked>
+                            <span class="checkmark"></span> Uso Aula Virtual (hrs/sem)
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" value="Participación" checked>
+                            <span class="checkmark"></span> Participación (1-10)
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" value="Edad" checked>
+                            <span class="checkmark"></span> Edad del Estudiante
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" value="Condición Socioeconómica">
+                            <span class="checkmark"></span> Nivel Socioeconómico
+                        </label>
+                    </div>
+
+                    <!-- Features for Admision (Scraped Real Applicants) -->
+                    <div class="checkbox-group" id="features-admision" style="display: none;">
+                        <label class="custom-checkbox">
+                            <input type="checkbox" value="Puntaje Examen" checked>
+                            <span class="checkmark"></span> Puntaje de Examen
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" value="Respuestas Correctas" checked>
+                            <span class="checkmark"></span> R. Correctas
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" value="Respuestas Incorrectas" checked>
+                            <span class="checkmark"></span> R. Incorrectas
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" value="Preguntas en Blanco" checked>
+                            <span class="checkmark"></span> P. en Blanco
+                        </label>
+                    </div>
+                </div>
+
+                <!-- ACCIÓN -->
+                <button id="btn-run" class="btn-primary">
+                    <span class="btn-text">Entrenar Modelo</span>
+                    <span class="btn-loader"></span>
+                </button>
+            </aside>
+
+            <!-- MAIN WORKSPACE -->
+            <main class="content-area">
+                <!-- TOP METRICS -->
+                <section class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Coeficiente de Silueta</h3>
+                            <span class="metric-icon">📊</span>
+                        </div>
+                        <p class="metric-value" id="val-silhouette">--</p>
+                        <p class="metric-subtext">Calidad de Separación (Rango -1 a 1)</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Índice Calinski-Harabasz</h3>
+                            <span class="metric-icon">📐</span>
+                        </div>
+                        <p class="metric-value" id="val-calinski">--</p>
+                        <p class="metric-subtext">Dispersión Inter-Intra Cluster</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Grupos Encontrados</h3>
+                            <span class="metric-icon">👥</span>
+                        </div>
+                        <p class="metric-value" id="val-clusters-count">--</p>
+                        <p class="metric-subtext">Número total de clusters</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Tiempo de Cómputo</h3>
+                            <span class="metric-icon">⚡</span>
+                        </div>
+                        <p class="metric-value" id="val-time">--</p>
+                        <p class="metric-subtext">Entrenamiento en tiempo real</p>
+                    </div>
+                </section>
+
+                <!-- MULTI-CHARTS SECTION -->
+                <section class="chart-section card-glass-container" style="position: relative;">
+                    <!-- Loader Global de Visualizaciones -->
+                    <div class="chart-loader">
+                        <div class="spinner"></div>
+                        <p class="loader-text">Procesando algoritmos de IA en tiempo real sobre 12,500 estudiantes...</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="clustering-progress-bar"></div>
+                        </div>
+                        <p class="progress-percentage" id="clustering-progress-text">0%</p>
+                    </div>
+
+                    <!-- Gráfico Principal: PCA -->
+                    <div class="chart-box main-chart-box">
+                        <div class="section-title-bar">
+                            <h2>Mapa Multidimensional de Agrupamiento Estudiantil (Proyección PCA 2D)</h2>
+                            <div class="chart-info">Visualizando 2,500 estudiantes (Alta performance - GPU activa)</div>
+                        </div>
+                        <div class="chart-wrapper card-glass">
+                            <div id="cluster-chart" class="plotly-chart"></div>
+                        </div>
+                    </div>
+
+                    <!-- Cuadrícula de Gráficos Secundarios (Dos columnas) -->
+                    <div class="charts-subgrid">
+                        <div class="chart-box">
+                            <div class="section-title-bar">
+                                <h2>Plano del Reglamento General UNJFSC (Asistencia vs. Promedio)</h2>
+                                <div class="chart-info">Ejes reales de riesgo académico</div>
+                            </div>
+                            <div class="chart-wrapper card-glass">
+                                <div id="reglamento-chart" class="plotly-chart"></div>
+                            </div>
+                        </div>
+                        <div class="chart-box">
+                            <div class="section-title-bar">
+                                <h2>Rendimiento y Vulnerabilidad por Facultades</h2>
+                                <div class="chart-info">Análisis comparativo de pregrado</div>
+                            </div>
+                            <div class="chart-wrapper card-glass">
+                                <div id="facultades-chart" class="plotly-chart"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CLUSTER PROFILES -->
+                <section class="profiles-section">
+                    <h2>Perfiles Identificados y Aprendizaje Organizacional (Gestión del Riesgo)</h2>
+                    <div id="profiles-grid" class="profiles-grid">
+                        <!-- Tarjetas dinámicas se insertan aquí -->
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
