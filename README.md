@@ -1,5 +1,7 @@
 # 🎓 Clustering UNJFSC — Análisis de riesgo académico con Machine Learning
 
+![Panel de clustering de riesgo académico](docs/captura.png)
+
 Dashboard web que agrupa a los estudiantes de la **Universidad Nacional José Faustino Sánchez Carrión (UNJFSC)** en perfiles de comportamiento usando **clustering no supervisado** (K-Means, DBSCAN y clustering jerárquico), para detectar de forma temprana el riesgo de deserción y bajo rendimiento.
 
 Proyecto del curso *Gestión del Conocimiento y Aprendizaje Organizacional* — Ingeniería de Sistemas.
